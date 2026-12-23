@@ -72,6 +72,10 @@ jobs:
         run: brew install librsvg
       - name: Build the IPA
         run: bash packaging/ios/build-ipa.sh
+      - name: Build assets and inject into IPA
+        run: |
+          make assets
+          python3 packaging/ios/add-assets.py target/ios/*-unsigned.ipa
       - name: Save the fork build cache
         if: always() && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
@@ -81,6 +85,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: cinnabar-ios-unsigned
-          path: target/ios/*-unsigned.ipa
+          path: target/ios/*-assets.ipa
           if-no-files-found: error
           retention-days: 14
